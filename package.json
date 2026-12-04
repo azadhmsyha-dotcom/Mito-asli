@@ -1,0 +1,9 @@
+{
+  "name": "mito-server",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "ws": "^8.17.0"
+  },
+  "start": "node server.js"
+}

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1f2c34">
+<title>میتو — پیام‌رسان</title>
+<style>
+@font-face{font-family:Vazirmatn;src:url(Vazirmatn-Regular.ttf);font-weight:400}
+@font-face{font-family:Vazirmatn;src:url(Vazirmatn-Bold.ttf);font-weight:700}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Vazirmatn,sans-serif;background:#0f1a21;color:#e8eef2;overflow:hidden}
+
+/* ---------- screen management ---------- */
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.show{display:flex}
+
+/* ---------- login ---------- */
+#scr-login{align-items:center;justify-content:center;background:linear-gradient(160deg,#17232b,#0f1a21 60%)}
+.logo{width:110px;height:110px;border-radius:34px;background:linear-gradient(145deg,#3390ec,#1c6ecf);
+  display:flex;align-items:center;justify-content:center;font-size:64px;box-shadow:0 18px 44px rgba(51,144,236,.35)}
+.logo span{filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+#scr-login h1{margin-top:22px;font-size:34px;color:#fff}
+#scr-login p{color:#8fa3b8;margin-top:6px;font-size:15px}
+.loginbox{width:min(400px,86vw);margin-top:36px;display:flex;flex-direction:column;gap:12px}
+.loginbox input{background:#1c2932;border:1px solid #2c3a45;border-radius:14px;padding:15px 18px;
+  color:#fff;font-family:inherit;font-size:16px;outline:none;transition:.2s}
+.loginbox input:focus{border-color:#3390ec;box-shadow:0 0 0 3px rgba(51,144,236,.15)}
+.btn{background:#3390ec;color:#fff;border:none;border-radius:14px;padding:15px;font-family:inherit;
+  font-size:17px;font-weight:700;cursor:pointer;transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn.green{background:#2ecc71}
+.btn.ghost{background:transparent;border:1.5px solid #3390ec;color:#7fb8f3}
+
+/* ---------- sidebar ---------- */
+#scr-main{flex-direction:row}
+.sidebar{width:100%;max-width:390px;background:#17232b;border-inline-end:1px solid #22303a;
+  display:flex;flex-direction:column}
+.sb-head{padding:16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #22303a}
+.sb-head .me{display:flex;align-items:center;gap:12px}
+.avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:700;color:#fff;flex-shrink:0}
+.sb-head .name{font-weight:700;font-size:16px}
+.sb-head .sub{font-size:12px;color:#7d93a8}
+.iconbtn{width:40px;height:40px;border-radius:50%;border:none;background:#1f2c36;color:#aebfd0;
+  font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.iconbtn:active{background:#2a3a46}
+.searchbar{padding:10px 14px}
+.searchbar input{width:100%;background:#1f2c36;border:none;border-radius:22px;padding:11px 18px;
+  color:#e8eef2;font-family:inherit;font-size:14px;outline:none}
+.rooms{flex:1;overflow-y:auto}
+.room-item{display:flex;align-items:center;gap:13px;padding:11px 16px;cursor:pointer;transition:.12s}
+.room-item:active,.room-item.active{background:#1f2c36}
+.room-info{flex:1;min-width:0}
+.room-name{font-weight:700;font-size:15.5px;color:#eef3f7}
+.room-last{font-size:13px;color:#7d93a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.badge{background:#3390ec;color:#fff;font-size:11.5px;font-weight:700;border-radius:14px;
+  padding:2px 8px;flex-shrink:0}
+.addbar{padding:12px;border-top:1px solid #22303a;display:flex;gap:8px}
+.addbar input{flex:1;background:#1f2c36;border:none;border-radius:14px;padding:12px 16px;
+  color:#fff;font-family:inherit;font-size:14px;outline:none}
+.addbar button{width:48px;border:none;border-radius:14px;background:#3390ec;color:#fff;font-size:20px;cursor:pointer}
+
+/* ---------- chat ---------- */
+.chat{flex:1;display:none;flex-direction:column;background:#0f1a21}
+.chat.show{display:flex}
+.chat-head{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#17232b;
+  border-bottom:1px solid #22303a}
+.chat-head .avatar{width:42px;height:42px}
+.chat-title{font-weight:700;font-size:16px}
+.chat-status{font-size:12.5px;color:#7fb8f3;margin-top:1px}
+.backbtn{width:38px;height:38px;border-radius:50%;border:none;background:transparent;color:#aebfd0;
+  font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:3px}
+.msg{max-width:78%;padding:8px 13px 6px;border-radius:16px;font-size:14.5px;line-height:1.75;
+  position:relative;word-wrap:break-word;animation:pop .15s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.msg.me{align-self:flex-start;background:#2b5278;border-start-end-radius:6px}
+.msg.them{align-self:flex-end;background:#1f2c36;border-start-start-radius:6px}
+.msg .from{font-size:12px;font-weight:700;color:#7fb8f3;margin-bottom:1px}
+.msg .time{font-size:10.5px;color:rgba(255,255,255,.45);text-align:end;margin-top:2px}
+.msg.sysmsg{align-self:center;background:rgba(127,184,243,.12);color:#8fa3b8;font-size:12px;
+  padding:4px 14px;border-radius:14px;max-width:90%}
+.typing{font-size:12px;color:#7fb8f3;padding:2px 18px;height:20px}
+.composer{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;background:#17232b;
+  padding-bottom:max(10px, env(safe-area-inset-bottom))}
+.composer input{flex:1;background:#1f2c36;border:none;border-radius:24px;padding:13px 20px;
+  color:#fff;font-family:inherit;font-size:15px;outline:none}
+.sendbtn{width:48px;height:48px;border-radius:50%;border:none;background:#3390ec;color:#fff;
+  font-size:20px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.sendbtn:active{transform:scale(.92)}
+
+/* ---------- responsive: mobile chat takes full width ---------- */
+@media (max-width:768px){
+  .sidebar{width:100%;max-width:none}
+  .chat.show{position:absolute;inset:0}
+}
+
+
+/* stickers */
+.sticker-msg{background:transparent!important;padding:4px 2px}
+.sticker-msg .st{font-size:76px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.sticker-msg .time{color:#7d93a8}
+.sticker-panel{position:fixed;bottom:78px;inset-inline-start:10px;width:300px;max-height:330px;
+  background:#1c2932;border:1px solid #2c3a45;border-radius:18px;padding:10px;display:none;
+  grid-template-columns:repeat(4,1fr);gap:4px;z-index:50;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+.sticker-panel.show{display:grid}
+.sticker-panel button{background:transparent;border:none;font-size:38px;cursor:pointer;border-radius:12px;padding:2px}
+.sticker-panel button:active{background:#2a3a46}
+/* reply */
+.reply-bar{display:none;align-items:center;gap:10px;background:#1c2932;border-top:1px solid #22303a;padding:8px 14px}
+.reply-bar.show{display:flex}
+.reply-bar .rq{flex:1;min-width:0;border-inline-start:3px solid #3390ec;padding-inline-start:8px}
+.reply-bar .rf{font-size:12px;font-weight:700;color:#7fb8f3}
+.reply-bar .rt{font-size:13px;color:#aebfd0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reply-bar .cancel{background:none;border:none;color:#aebfd0;font-size:18px;cursor:pointer}
+.quote{border-inline-start:3px solid #7fb8f3;background:rgba(127,184,243,.1);border-radius:6px;
+  padding:4px 8px;margin-bottom:4px;font-size:12.5px;color:#aebfd0;max-width:100%;overflow:hidden}
+.quote .qf{font-weight:700;color:#7fb8f3;font-size:11.5px}
+.msg{cursor:pointer}
+.msg.selected{outline:2px solid #3390ec;outline-offset:1px}
+
+/* toast */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#22303a;color:#fff;padding:10px 22px;border-radius:22px;font-size:14px;opacity:0;
+  transition:.25s;pointer-events:none;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#556b80;gap:10px}
+.empty .big{font-size:56px}
+.empty p{font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="screen show" id="scr-login">
+  <div class="logo"><span>🐦</span></div>
+  <h1>میتو</h1>
+  <p>پیام‌رسان سریع و ساده</p>
+  <div class="loginbox">
+    <input id="in-name" placeholder="اسم شما" maxlength="30">
+    <button class="btn" id="btn-go">شروع گفتگو</button>
+    <button class="btn ghost" id="btn-priv">چت خصوصی با کد</button>
+  </div>
+</div>
+
+<!-- MAIN: sidebar + chat -->
+<div class="screen" id="scr-main">
+  <div class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <div class="me">
+        <div class="avatar" id="my-avatar" style="background:#3390ec">م</div>
+        <div>
+          <div class="name" id="my-name">—</div>
+          <div class="sub">آنلاین در میتو</div>
+        </div>
+      </div>
+      <button class="iconbtn" id="btn-logout" title="خروج">⎋</button>
+    </div>
+    <div class="searchbar"><input id="in-search" placeholder="🔍 جستجوی گفتگوها"></div>
+    <div class="rooms" id="rooms"></div>
+    <div class="addbar">
+      <input id="in-room" placeholder="اسم گروه یا کد چت خصوصی" maxlength="30">
+      <button id="btn-join">＋</button>
+    </div>
+  </div>
+
+  <div class="chat" id="chat">
+    <div class="chat-head">
+      <button class="backbtn" id="btn-back">→</button>
+      <div class="avatar" id="chat-avatar" style="background:#8e44ad">گ</div>
+      <div style="flex:1">
+        <div class="chat-title" id="chat-title">—</div>
+        <div class="chat-status" id="chat-status">—</div>
+      </div>
+      <button class="iconbtn" id="btn-sound" title="صدا">🔊</button>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <div class="typing" id="typing"></div>
+    <div class="reply-bar" id="reply-bar">
+      <div class="rq"><div class="rf" id="rq-from"></div><div class="rt" id="rq-text"></div></div>
+      <button class="cancel" id="rq-cancel">✕</button>
+    </div>
+    <div class="composer">
+      <button class="iconbtn" id="btn-sticker">🙂</button>
+      <input id="in-msg" placeholder="پیام..." maxlength="2000">
+      <button class="sendbtn" id="btn-send">➤</button>
+    </div>
+    <div class="sticker-panel" id="sticker-panel"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= state ================= */
+const AV_COLORS = ["#3390ec","#8e44ad","#2ecc71","#e67e22","#e74c3c","#16a085","#f39c12","#9b59b6"];
+let me = { name: "", color: AV_COLORS[Math.floor(Math.random()*AV_COLORS.length)] };
+let roomsList = [];   // {key, name, isPrivate, last, unread}
+let current = null;   // active room key
+let ws = null;
+let typingTimer = null;
+let replyTo = null;
+let soundOn = localStorage.getItem("mito_sound") !== "0";
+let actx = null;
+const STICKERS = ["😂","😍","🥳","😎","😭","😡","🤯","🥺","👍","👎","🙏","👏","💪","🤝","✌️","🤟",
+  "❤️","💔","🔥","🎉","🎂","🎁","🍕","☕","⚽","🏆","🚀","👻","🤖","🐱","🐶","🦄",
+  "🌸","🌙","☀️","⭐","🤡","💀","🐣","🍉"];
+
+const $ = id => document.getElementById(id);
+
+/* ================= helpers ================= */
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show");
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),2000); }
+function faDigits(s){ return String(s).replace(/\d/g, d=>"۰۱۲۳۴۵۶۷۸۹"[d]); }
+function timeStr(ts){ const d=new Date(ts);
+  return faDigits(String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")); }
+function roomName(key){
+  const r = roomsList.find(r=>r.key===key);
+  if (r) return r.name;
+  return key.startsWith("p_") ? "چت خصوصی "+key.slice(2) : key;
+}
+function isPriv(key){ return key.startsWith("p_"); }
+function saveLocal(){ localStorage.setItem("mito_me", JSON.stringify(me));
+  localStorage.setItem("mito_rooms", JSON.stringify(roomsList)); }
+function loadLocal(){
+  try{ const m=JSON.parse(localStorage.getItem("mito_me")); if(m&&m.name) me=m; }catch(e){}
+  try{ const r=JSON.parse(localStorage.getItem("mito_rooms")); if(Array.isArray(r)) roomsList=r; }catch(e){}
+}
+
+/* ================= login ================= */
+$("btn-go").onclick = () => {
+  const n = $("in-name").value.trim();
+  if (!n) { toast("اول اسمت رو بنویس!"); return; }
+  me.name = n;
+  saveLocal();
+  startApp();
+};
+$("btn-priv").onclick = () => {
+  const n = $("in-name").value.trim();
+  if (!n) { toast("اول اسمت رو بنویس!"); return; }
+  me.name = n; saveLocal();
+  const code = Math.random().toString(36).slice(2,7);
+  addRoom("p_"+code, "چت خصوصی", true);
+  openRoom("p_"+code);
+};
+$("btn-logout").onclick = () => { localStorage.clear(); location.reload(); };
+
+function startApp(){
+  $("scr-login").classList.remove("show");
+  $("scr-main").classList.add("show");
+  $("my-name").textContent = me.name;
+  $("my-avatar").textContent = me.name[0];
+  $("my-avatar").style.background = me.color;
+  if (!roomsList.length) {
+    addRoom("lobby", "گروه عمومی", false);
+  }
+  renderRooms();
+  connect();
+}
+
+/* ================= rooms ================= */
+function addRoom(key, name, isPriv){
+  if (!roomsList.find(r=>r.key===key))
+    roomsList.push({key, name: name || roomName(key), isPrivate: !!isPriv, last:"", unread:0});
+  saveLocal(); renderRooms();
+}
+function renderRooms(){
+  const q = $("in-search").value.trim().toLowerCase();
+  const box = $("rooms"); box.innerHTML = "";
+  const list = roomsList.filter(r => !q || r.name.toLowerCase().includes(q) || r.key.includes(q));
+  if (!list.length){
+    box.innerHTML = '<div class="empty"><div class="big">💬</div><p>گفتگویی نیست — از پایین یک گروه بساز</p></div>';
+    return;
+  }
+  for (const r of list){
+    const el = document.createElement("div");
+    el.className = "room-item" + (current===r.key?" active":"");
+    const color = AV_COLORS[(r.key.length*7)%AV_COLORS.length];
+    el.innerHTML = `
+      <div class="avatar" style="background:${color}">${r.isPrivate?"🔒":(r.name[0]||"?")}</div>
+      <div class="room-info">
+        <div class="room-name">${r.name}</div>
+        <div class="room-last">${r.last || (r.isPrivate?"چت خصوصی — منتظر دوستت":"گروه عمومی")}</div>
+      </div>
+      ${r.unread?`<div class="badge">${faDigits(r.unread)}</div>`:""}`;
+    el.onclick = () => openRoom(r.key);
+    box.appendChild(el);
+  }
+}
+$("in-search").oninput = renderRooms;
+$("btn-join").onclick = () => {
+  const v = $("in-room").value.trim();
+  if (!v) return;
+  const key = v.toLowerCase().replace(/\s+/g,"_");
+  const isPriv = /^[a-z0-9]{5}$/.test(v);
+  addRoom(isPriv?"p_"+key:key, isPriv?"چت خصوصی "+v:v, isPriv);
+  $("in-room").value = "";
+  openRoom(isPriv?"p_"+key:key);
+};
+
+/* ================= websocket ================= */
+const WS_URL = window.MITO_WS || ((location.protocol==="https:"?"wss://":"ws://") + location.host + "/mito-ws");
+function connect(){
+  try { ws = new WebSocket(WS_URL); } catch(e){ toast("اتصال ممکن نیست"); return; }
+  ws.onopen = () => { if (current) joinRoom(current); };
+  ws.onmessage = (ev) => {
+    let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+    if (m.type === "history"){
+      $("msgs").innerHTML = "";
+      for (const msg of m.messages) appendMsg(msg, false);
+      scrollDown();
+    }
+    if (m.type === "msg"){
+      const mine = m.from === me.name;
+      if (current && ws._room === current) appendMsg(m, true);
+      const r = roomsList.find(r=>r.key===ws._room);
+      if (r){
+        const preview = m.sticker ? (mine?"شما: استیکر":m.from+": استیکر") : (mine?"شما: "+m.text : m.from+": "+m.text);
+        r.last = preview;
+        if (!mine) r.unread++;
+      }
+      if (!mine) sndRecv();
+      saveLocal(); renderRooms();
+    }
+    if (m.type === "system"){
+      if (current && ws._room === current) appendSys(m.text);
+      const r = roomsList.find(r=>r.key===ws._room);
+      if (r) r.last = m.text;
+      renderRooms();
+    }
+    if (m.type === "members"){
+      $("chat-status").textContent = faDigits(m.members.length) + " نفر آنلاین";
+    }
+    if (m.type === "typing"){
+      if (ws._room === current) {
+        $("typing").textContent = m.name + " در حال نوشتن...";
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(()=>$("typing").textContent="", 2200);
+      }
+    }
+  };
+  ws.onclose = () => { setTimeout(connect, 2500); }; // auto-reconnect
+}
+function joinRoom(key){
+  ws._room = key;
+  ws.send(JSON.stringify({type:"join", room:key, name:me.name}));
+}
+function send(obj){ if (ws && ws.readyState===1) ws.send(JSON.stringify(obj)); }
+
+/* ================= open room ================= */
+function openRoom(key){
+  current = key;
+  const r = roomsList.find(x=>x.key===key);
+  if (r){ r.unread = 0; saveLocal(); }
+  $("chat-title").textContent = roomName(key);
+  $("chat-avatar").textContent = isPriv(key) ? "🔒" : (roomName(key)[0]||"?");
+  $("chat-avatar").style.background = isPriv(key) ? "#16a085" : AV_COLORS[(key.length*7)%AV_COLORS.length];
+  $("msgs").innerHTML = "";
+  $("chat-status").textContent = "در حال اتصال...";
+  $("chat").classList.add("show");
+  renderRooms();
+  if (ws && ws.readyState === 1) joinRoom(key);
+}
+$("btn-back").onclick = () => { $("chat").classList.remove("show"); current = null; renderRooms(); };
+
+/* ================= messages ================= */
+function appendMsg(m, live){
+  const box = $("msgs");
+  const mine = m.from === me.name;
+  const el = document.createElement("div");
+  if (m.sticker){
+    el.className = "msg sticker-msg " + (mine ? "me" : "them");
+    el.innerHTML = `<div class="st">${m.sticker}</div><div class="time">${timeStr(m.ts)}</div>`;
+  } else {
+    el.className = "msg " + (mine ? "me" : "them");
+    let q = "";
+    if (m.replyTo) q = `<div class="quote"><div class="qf">↩ ${escapeHtml(m.replyTo.from)}</div>${escapeHtml(String(m.replyTo.text||"").slice(0,60))}</div>`;
+    el.innerHTML = `
+      ${!mine ? `<div class="from">${m.from}</div>` : ""}
+      ${q}
+      <div class="text">${escapeHtml(m.text)}</div>
+      <div class="time">${timeStr(m.ts)}</div>`;
+    el.onclick = () => {
+      document.querySelectorAll(".msg.selected").forEach(x=>x.classList.remove("selected"));
+      el.classList.add("selected");
+      setReply({from: m.from, text: m.text});
+      setTimeout(()=>el.classList.remove("selected"), 1200);
+    };
+  }
+  box.appendChild(el);
+  scrollDown();
+}
+function appendSys(text){
+  const box = $("msgs");
+  const el = document.createElement("div");
+  el.className = "msg sysmsg";
+  el.textContent = text;
+  box.appendChild(el);
+  scrollDown();
+}
+function escapeHtml(s){ const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+function scrollDown(){ const b=$("msgs"); requestAnimationFrame(()=>b.scrollTop=b.scrollHeight); }
+
+/* ================= send ================= */
+function doSend(){
+  const t = $("in-msg").value.trim();
+  if ((!t && !replyTo) || !current) return;
+  if (!ws || ws.readyState!==1){ toast("اتصال قطع است — دوباره وصل می‌شویم"); return; }
+  const msg = {type:"msg", text:t, ts:Date.now()};
+  if (replyTo) msg.replyTo = replyTo;
+  send(msg);
+  clearReply();
+  $("in-msg").value = "";
+  sndSend();
+}
+function sendSticker(st){
+  if (!ws || ws.readyState!==1){ toast("اتصال قطع است"); return; }
+  send({type:"msg", sticker:st, text:"", ts:Date.now()});
+  sndSend();
+  toggleStickerPanel(false);
+}
+/* ---------- reply ---------- */
+function setReply(r){
+  replyTo = r;
+  $("rq-from").textContent = "پاسخ به " + r.from;
+  $("rq-text").textContent = r.text || "استیکر";
+  $("reply-bar").classList.add("show");
+  $("in-msg").focus();
+}
+function clearReply(){
+  replyTo = null;
+  $("reply-bar").classList.remove("show");
+}
+$("rq-cancel").onclick = clearReply;
+/* ---------- stickers ---------- */
+function toggleStickerPanel(force){
+  const p = $("sticker-panel");
+  const show = force !== undefined ? force : !p.classList.contains("show");
+  p.classList.toggle("show", show);
+}
+(function buildStickers(){
+  const p = $("sticker-panel");
+  for (const st of STICKERS){
+    const b = document.createElement("button");
+    b.textContent = st;
+    b.onclick = () => sendSticker(st);
+    p.appendChild(b);
+  }
+})();
+$("btn-sticker").onclick = () => toggleStickerPanel();
+/* ---------- sound ---------- */
+function beep(freq, dur, type, vol, delay){
+  if (!soundOn) return;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    actx = actx || new AC();
+    if (actx.state === "suspended") actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type||"sine"; o.frequency.value = freq;
+    o.connect(g); g.connect(actx.destination);
+    const t = actx.currentTime + (delay||0);
+    g.gain.setValueAtTime(vol||.12, t);
+    g.gain.exponentialRampToValueAtTime(.001, t+dur);
+    o.start(t); o.stop(t+dur);
+  }catch(e){}
+}
+function sndSend(){ beep(620,.1,"sine",.1); beep(880,.12,"sine",.09,.06); }
+function sndRecv(){ beep(500,.1,"sine",.13); beep(760,.15,"sine",.11,.09); }
+$("btn-sound").onclick = () => {
+  soundOn = !soundOn;
+  localStorage.setItem("mito_sound", soundOn?"1":"0");
+  $("btn-sound").textContent = soundOn ? "🔊" : "🔇";
+  if (soundOn) sndSend();
+};
+if (!soundOn) $("btn-sound").textContent = "🔇";
+$("btn-send").onclick = doSend;
+$("in-msg").addEventListener("keydown", e=>{ if(e.key==="Enter") doSend(); });
+$("in-msg").addEventListener("input", ()=>{ if(current) send({type:"typing"}); });
+
+/* ================= boot ================= */
+loadLocal();
+if (me.name){
+  $("in-name").value = me.name;
+  startApp();
+}
+</script>
+</body>
+</html>
